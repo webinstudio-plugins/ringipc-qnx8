@@ -60,17 +60,17 @@ html, body {
 .grid {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 16px 20px 26px;
+  padding: 12px 20px 16px;
   display: grid;
   grid-template-columns: minmax(320px, 430px) 1fr;
-  gap: 16px;
+  gap: 12px;
 }
 
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
+  padding: 13px 15px;
   min-width: 0;
 }
 .wide-panel { grid-column: 1 / -1; }

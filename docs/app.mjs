@@ -69,7 +69,14 @@ function renderRingSvg() {
     const textCol = slot.occupied || slot.corrupted ? '#090d14' : '#94a3b8';
 
     html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
-    html += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="monospace" fill="${textCol}">${slot.occupied ? slot.seq % 100 : i}</text>`;
+    html += `<text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="monospace" fill="${textCol}">${slot.occupied ? '#' + (slot.seq % 100) : 's' + i}</text>`;
+    if (i === headIdx || i === tailIdx) {
+      const lx = cx + (r + 25) * Math.cos(angle);
+      const ly = cy + (r + 25) * Math.sin(angle);
+      const tag = i === headIdx && i === tailIdx ? 'H/T' : i === headIdx ? 'H' : 'T';
+      const tagCol = i === headIdx && i === tailIdx ? '#f59e0b' : i === headIdx ? '#7dd3fc' : '#34d399';
+      html += `<text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="monospace" fill="${tagCol}">${tag}</text>`;
+    }
   }
 
   html += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="22" font-weight="800" font-family="monospace" fill="#e2e8f0">${count}/16</text>`;
