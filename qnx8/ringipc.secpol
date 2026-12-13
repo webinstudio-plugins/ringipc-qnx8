@@ -1,0 +1,23 @@
+# RingIPC-QNX 8.0 — QNX Neutrino 8.0 Least-Privilege Security Policy (secpol)
+# Zero QNX 7.1 APS dependencies; capability-scoped anonymous shared memory handles.
+
+type ringipc_broker_t;
+type ringipc_producer_t;
+type ringipc_consumer_t;
+
+allow ringipc_broker_t self:ability {
+    priority/56
+    pathspace
+    memlock
+};
+allow_attach ringipc_broker_t /dev/ringipc0;
+
+allow ringipc_producer_t self:ability {
+    priority/58
+};
+allow ringipc_producer_t ringipc_broker_t:channel connect;
+
+allow ringipc_consumer_t self:ability {
+    priority/54
+};
+allow ringipc_consumer_t ringipc_broker_t:channel connect;

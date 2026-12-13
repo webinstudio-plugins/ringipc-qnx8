@@ -1,0 +1,64 @@
+name: RingIPC-QNX 8.0 Lock-Free C11 Kernel, TSan & Workbench CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  c11-gcc-zero-heap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (GCC C11 + Linker Heap Trap)
+        run: |
+          mkdir -p benchmarks
+          CC=gcc cmake -S . -B build-gcc -DCMAKE_BUILD_TYPE=Release -DRINGIPC_ENABLE_HEAP_WRAP=ON
+          cmake --build build-gcc --parallel 2
+      - name: Run Lock-Free Kernel + Zero-Heap + 200k MT Stress Test
+        run: ctest --test-dir build-gcc --output-on-failure --verbose
+      - name: Run 100k Latency + 1M MT Throughput Benchmark & Golden Trace
+        run: ./build-gcc/bench_and_trace benchmarks/ci_gcc_results.json benchmarks/golden_trace.json "GCC $(gcc -dumpversion)"
+      - name: Cross-Verify Browser JS Twin Bit-for-Bit Against C11 Golden Trace
+        run: node scripts/verify_all.mjs benchmarks/golden_trace.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gcc-benchmarks-and-trace
+          path: |
+            benchmarks/ci_gcc_results.json
+            benchmarks/golden_trace.json
+
+  c11-clang-asan-ubsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (Clang + ASan + UBSan)
+        run: |
+          mkdir -p benchmarks
+          CC=clang CFLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -O2" \
+            cmake -S . -B build-clang-asan -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build build-clang-asan --parallel 2
+      - name: Run Under ASan + UBSan
+        run: ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 ctest --test-dir build-clang-asan --output-on-failure --verbose
+      - name: Run Sanitized Benchmark
+        run: ./build-clang-asan/bench_and_trace benchmarks/ci_clang_asan_results.json benchmarks/golden_trace_clang.json "Clang $(clang -dumpversion) ASan+UBSan"
+      - name: Structural QNX 8.0 Audit & Parity Check
+        run: node scripts/verify_all.mjs benchmarks/golden_trace_clang.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clang-asan-benchmarks
+          path: |
+            benchmarks/ci_clang_asan_results.json
+            benchmarks/golden_trace_clang.json
+
+  c11-clang-tsan-race-free:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (Clang + ThreadSanitizer)
+        run: |
+          CC=clang CFLAGS="-fsanitize=thread -fno-omit-frame-pointer -O2" \
+            cmake -S . -B build-clang-tsan -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build build-clang-tsan --parallel 2
+      - name: Prove Zero Data Races Across 200k Concurrent Lock-Free Frames (TSan)
+        run: TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 ctest --test-dir build-clang-tsan --output-on-failure --verbose

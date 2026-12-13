@@ -1,0 +1,10 @@
+{
+  "name": "ringipc-qnx8",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lock-Free SHM_ANON Capability Ring & Edge-Triggered QNX 8.0 Pulse Coalescer",
+  "scripts": {
+    "verify": "node scripts/verify_all.mjs"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,22 @@
+# RingIPC-QNX 8.0 — QNX 8.0 mkifs Boot Image Buildfile (aarch64le)
+# Zero discontinued QNX 7.1 APS; strict SCHED_FIFO + secpol + SHM_ANON capability broker
+
+[virtual=aarch64le,raw] boot = {
+    startup-bcm2711-rpi4 -v
+    PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr -v
+}
+
+[+script] startup-script = {
+    procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2
+    display_msg "RingIPC-QNX 8.0 — Zero-Copy Lock-Free SHM_ANON Capability Ring"
+    secpolpush /etc/system/config/secpol.bin
+    on -T ringipc_broker_t -p 56f /proc/boot/ringipc_resmgr &
+    waitfor /dev/ringipc0 5
+    display_msg "RingIPC-QNX 8.0 /dev/ringipc0 online"
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+libc.so
+libsecpol.so
+/etc/system/config/secpol.bin=ringipc.secpol.bin
+/proc/boot/ringipc_resmgr=ringipc_resmgr
