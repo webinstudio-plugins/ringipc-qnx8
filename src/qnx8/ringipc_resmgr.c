@@ -57,9 +57,9 @@ static int ringipc_io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB
         return errno;
     }
 
+    memset(&msg->o, 0, sizeof(msg->o));
     shm_handle_t *out = (shm_handle_t *)_DEVCTL_DATA(msg->o);
     *out = handle;
-    memset(&msg->o, 0, sizeof(msg->o));
     msg->o.nbytes = sizeof(shm_handle_t);
     return _RESMGR_PTR(ctp, &msg->o, sizeof(msg->o) + sizeof(shm_handle_t));
 }
