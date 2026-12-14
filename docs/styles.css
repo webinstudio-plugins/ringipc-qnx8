@@ -31,8 +31,8 @@ html, body {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 14px 22px;
+  gap: 10px;
+  padding: 10px 22px;
   background: rgba(17, 24, 39, 0.94);
   border-bottom: 1px solid var(--border);
 }
@@ -60,17 +60,17 @@ html, body {
 .grid {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 12px 20px 16px;
+  padding: 10px 20px 10px;
   display: grid;
   grid-template-columns: minmax(320px, 430px) 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 13px 15px;
+  padding: 10px 14px;
   min-width: 0;
 }
 .wide-panel { grid-column: 1 / -1; }
@@ -78,7 +78,7 @@ html, body {
 .panel-head {
   display: flex; flex-wrap: wrap;
   justify-content: space-between; align-items: center;
-  gap: 8px; margin-bottom: 12px;
+  gap: 8px; margin-bottom: 8px;
 }
 .panel-head h2 { margin: 0; font-size: 0.96rem; }
 
@@ -105,8 +105,8 @@ html, body {
 .btn-crimson { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
 
 .doorbell-card {
-  margin-top: 12px;
-  padding: 10px 12px;
+  margin-top: 8px;
+  padding: 8px 11px;
   border-radius: 10px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -121,26 +121,26 @@ html, body {
 .pulse-led.armed { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid var(--amber); }
 
 .metrics-grid {
-  margin-top: 12px;
+  margin-top: 8px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 7px;
 }
 .metric {
   background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: 9px; padding: 9px 11px;
+  border-radius: 9px; padding: 7px 10px;
 }
 .metric span { display: block; font-size: 0.72rem; color: var(--muted); }
-.metric strong { font-size: 0.95rem; }
+.metric strong { font-size: 0.94rem; }
 
 .hash-box {
-  margin-top: 12px;
-  padding: 9px 12px;
+  margin-top: 8px;
+  padding: 7px 11px;
   border-radius: 9px;
   background: #0b101b;
   border: 1px solid var(--border);
-  font-size: 0.76rem;
-  display: flex; flex-direction: column; gap: 3px;
+  font-size: 0.75rem;
+  display: flex; flex-direction: column; gap: 2px;
 }
 
 .ring-stage {
@@ -174,31 +174,31 @@ html, body {
 .tab-body.active { display: block; }
 
 .ci-grid {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
 }
 .ci-card {
   background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 4px;
+  border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px;
 }
 .ci-card span { font-size: 0.74rem; color: var(--muted); }
-.ci-card strong { font-size: 0.94rem; color: #34d399; }
-.ci-card small { font-size: 0.72rem; color: var(--muted); }
+.ci-card strong { font-size: 0.92rem; color: #34d399; }
+.ci-card small { font-size: 0.71rem; color: var(--muted); }
 
 .honest {
-  margin: 12px 0 0; font-size: 0.78rem; color: var(--muted);
+  margin: 8px 0 0; font-size: 0.75rem; color: var(--muted);
   background: rgba(56, 189, 248, 0.06); border-left: 3px solid var(--cyan);
-  padding: 8px 12px; border-radius: 0 8px 8px 0;
+  padding: 6px 11px; border-radius: 0 8px 8px 0;
 }
 
-.qnx-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.qnx-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-.qnx-box h3 { margin: 0 0 6px; font-size: 0.88rem; color: var(--cyan); }
-.qnx-box p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.qnx-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.qnx-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+.qnx-box h3 { margin: 0 0 5px; font-size: 0.86rem; color: var(--cyan); }
+.qnx-box p { margin: 0; font-size: 0.78rem; color: var(--muted); }
 
 .log-box {
   background: #090d14; border: 1px solid var(--border);
-  border-radius: 8px; padding: 10px; height: 145px; overflow-y: auto;
-  font-size: 0.74rem; line-height: 1.5;
+  border-radius: 8px; padding: 9px 10px; height: 112px; overflow-y: auto;
+  font-size: 0.74rem; line-height: 1.45;
 }
 
 @media (max-width: 980px) {
