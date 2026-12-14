@@ -7,8 +7,17 @@
 Built for the **QNX Global Hackathon 2026 — Track 3: Low-level Software** (and **Best Use of QNX-specific Technologies**).
 
 - **Interactive Live Workbench (GitHub Pages):** https://webinstudio-plugins.github.io/ringipc-qnx8/
+- **1080p Live Demo Video (YouTube):** https://youtu.be/Q_Dl84dSID0
 - **Repository:** https://github.com/webinstudio-plugins/ringipc-qnx8
 - **Pinned 3-Job CI Run (`GCC 15` Zero-Heap + `Clang 21 ASan/UBSan` + `Clang 21 ThreadSanitizer`):** https://github.com/webinstudio-plugins/ringipc-qnx8/actions/runs/49187156545
+
+## Screenshots (`1440×900` Live Workbench & Verified CI)
+
+| Live Workbench & Cache-Line Ring | Edge-Triggered Pulse Coalescing (+16 Burst) |
+| :---: | :---: |
+| ![Live Workbench](assets/01_ringipc_live_workbench.png) | ![Pulse Coalescing](assets/02_burst_pulse_coalescing.png) |
+| **CRC-32C Tamper, Seq Gap & 64/64 Golden Chain** | **3-Job CI Proof (4.042M msg/s, 411ns p50, 0 TSan Races)** |
+| ![CRC-32C & Golden Trace](assets/03_crc32c_tamper_seq_gap.png) | ![3-Job CI Benchmarks](assets/04_tsan_ci_benchmarks_qnx8.png) |
 
 ## Verified 3-Job CI Benchmarks (Run `49187156545` — Ubuntu Linux `x86_64`)
 

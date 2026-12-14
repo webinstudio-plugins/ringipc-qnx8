@@ -12,9 +12,18 @@
 
 ## 3. Links
 - **GitHub Repository:** `https://github.com/webinstudio-plugins/ringipc-qnx8`
+- **Live Devpost Submission (Track 3 — Low-level Software):** `https://devpost.com/software/ringipc-qnx-8-0`
 - **Live Workbench (GitHub Pages):** `https://webinstudio-plugins.github.io/ringipc-qnx8/`
 - **3-Job CI Run (GCC Zero-Heap + Clang ASan/UBSan + Clang ThreadSanitizer):** `https://github.com/webinstudio-plugins/ringipc-qnx8/actions/runs/49187156545`
-- **1080p Live Demo Video (YouTube):** `<FILL_AFTER_YOUTUBE_UPLOAD>`
+- **1080p Live Demo Video (YouTube):** `https://youtu.be/Q_Dl84dSID0`
+
+## Screenshots (`1440×900` Live Workbench & Verified CI)
+
+| Live Workbench & Cache-Line Ring | Edge-Triggered Pulse Coalescing (+16 Burst) |
+| :---: | :---: |
+| ![Live Workbench](assets/01_ringipc_live_workbench.png) | ![Pulse Coalescing](assets/02_burst_pulse_coalescing.png) |
+| **CRC-32C Tamper, Seq Gap & 64/64 Golden Chain** | **3-Job CI Proof (4.042M msg/s, 411ns p50, 0 TSan Races)** |
+| ![CRC-32C & Golden Trace](assets/03_crc32c_tamper_seq_gap.png) | ![3-Job CI Benchmarks](assets/04_tsan_ci_benchmarks_qnx8.png) |
 
 ## 4. Built With (10 Tags)
 `c11`, `qnx-os-8`, `shm-anon`, `lock-free`, `stdatomic`, `cmake`, `threadsanitizer`, `addresssanitizer`, `javascript`, `github-actions`
