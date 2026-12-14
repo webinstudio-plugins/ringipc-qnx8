@@ -1,0 +1,15 @@
+{
+  "compiler": "GCC 15",
+  "samples": 100000,
+  "roundtrip_push_pop_ns": {"p50": 411, "p99": 441, "p999": 651, "max": 31839},
+  "mt_1m_frames": {
+    "frames": 1000000,
+    "elapsed_ms": 247.39,
+    "throughput_mmsg_s": 4.042,
+    "pulses_sent": 22410,
+    "pulses_coalesced": 977590,
+    "pulse_reduction_pct": 97.76
+  },
+  "golden_prod_hash": "0xe76bafd0",
+  "golden_cons_hash": "0x052718c4"
+}

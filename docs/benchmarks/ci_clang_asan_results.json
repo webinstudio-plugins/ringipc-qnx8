@@ -1,0 +1,15 @@
+{
+  "compiler": "Clang 21.1.8 ASan+UBSan",
+  "samples": 100000,
+  "roundtrip_push_pop_ns": {"p50": 596, "p99": 874, "p999": 7855, "max": 40296},
+  "mt_1m_frames": {
+    "frames": 1000000,
+    "elapsed_ms": 399.91,
+    "throughput_mmsg_s": 2.501,
+    "pulses_sent": 12179,
+    "pulses_coalesced": 987821,
+    "pulse_reduction_pct": 98.78
+  },
+  "golden_prod_hash": "0xe76bafd0",
+  "golden_cons_hash": "0x052718c4"
+}
