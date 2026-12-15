@@ -1,139 +1,234 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RingIPC-QNX 8.0 — Lock-Free SHM_ANON Capability Ring &amp; Pulse Coalescer</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>RingIPC-QNX 8.0 — Lock-Free Shared Memory Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15' fill='%23070b12' stroke='%2300e5ff' stroke-width='6' stroke-dasharray='20 3.56'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
 </head>
 <body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+  </svg>
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">RI</div>
-      <div>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+          <g fill="none" stroke="currentColor" transform="rotate(-39 20 20)">
+            <circle cx="20" cy="20" r="16" stroke-width="5" stroke-dasharray="22 3.13"/>
+            <circle cx="20" cy="20" r="9" stroke-width="3" stroke-dasharray="38 19"/>
+          </g>
+          <path d="M16 17h8v6h-8z" fill="currentColor"/>
+        </svg>
         <h1>RingIPC-QNX <span>8.0</span></h1>
-        <p class="subtitle">Lock-Free Cache-Line-Aligned SHM_ANON Capability Ring + Edge-Triggered QNX Pulse Doorbell</p>
+        <span class="product">Telemetry workbench</span>
       </div>
-    </div>
-    <div class="badges">
-      <span id="parityPill" class="pill pill-cyan">C11 ↔ JS 64/64 VERIFYING…</span>
-      <span class="pill pill-emerald">TSan 0 Data Races</span>
-      <span class="pill pill-muted">alignas(64) · 0 Heap · SHM_ANON</span>
+      <div id="parityPill" role="status">Checking C11 ↔ JS parity…</div>
+      <nav aria-label="Project">
+        <a href="https://github.com/webinstudio-plugins/ringipc-qnx8" aria-label="GitHub repository" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="18" height="18"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.5v-2.2c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.2 5 18.2 5.3 18.2 5.3c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.5.4.8 1.1.8 2.1v3.2c0 .3.2.6.8.5A11.4 11.4 0 0 0 12 .8Z"/></svg>GitHub
+        </a>
+        <a class="demo" href="https://youtu.be/Q_Dl84dSID0" target="_blank" rel="noopener" aria-label="Watch 1080p demo on YouTube">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg>1080p demo
+        </a>
+      </nav>
     </div>
   </header>
 
-  <main class="grid">
-    <!-- Left: Interactive Ring Operations -->
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Lock-Free Ring Operations</h2>
-        <button id="btnReset" class="btn" type="button">Reset Ring</button>
-      </div>
-
-      <div class="action-grid">
-        <button id="btnPush1" class="btn btn-cyan" type="button">Push +1 Frame</button>
-        <button id="btnBurst8" class="btn btn-cyan" type="button">Burst +8 Frames (Coalesce)</button>
-        <button id="btnPop1" class="btn btn-emerald" type="button">Pop 1 Frame</button>
-        <button id="btnDrain" class="btn btn-emerald" type="button">Drain All &amp; Arm Doorbell</button>
-        <button id="btnBackpressure" class="btn btn-amber" type="button">Overflow Burst (+20 → Backpressure)</button>
-        <button id="btnCorrupt" class="btn btn-crimson" type="button">Flip 1 Bit in SHM Slot (CRC-32C)</button>
-        <button id="btnGap" class="btn btn-amber" type="button">Inject Sequence Gap (+3)</button>
-        <button id="btnGolden" class="btn" type="button">Replay 64-Step Golden Trace</button>
-      </div>
-
-      <div class="doorbell-card">
-        <div>
-          <span class="muted">QNX Edge-Triggered Pulse Doorbell</span>
-          <strong id="doorbellStatus" class="mono">DISARMED (Consumer Active)</strong>
+  <main class="wrap">
+    <div class="dashboard">
+      <section class="panel ring-panel">
+        <div class="panel-head">
+          <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="5.5 1.57" stroke-width="3"/><circle cx="12" cy="12" r="4"/></svg>Shared memory ring</h2>
+          <button type="button" id="btnStream" role="switch" aria-checked="false" aria-label="Auto-stream demo, 60 fps target">
+            <span>Auto-stream <small>60 FPS</small></span><span class="switch"></span>
+          </button>
         </div>
-        <span id="pulseFlash" class="pulse-led">IDLE</span>
-      </div>
+        <div class="stage">
+          <span class="stage-id">SPSC / LOCK-FREE</span>
+          <span class="stage-id">16 × 32 B</span>
+          <svg id="ringSvg" viewBox="-245 -224 490 448" role="group" aria-label="Shared memory slots. Select a slot to inspect its bytes and CRC-32C.">
+            <defs>
+              <radialGradient id="core">
+                <stop offset="0" stop-color="#112637"/><stop offset="1" stop-color="#08131f"/>
+              </radialGradient>
+              <linearGradient id="loaded" x2="0" y2="1">
+                <stop stop-color="#08889e"/><stop offset="1" stop-color="#074052"/>
+              </linearGradient>
+              <linearGradient id="empty" x2="0" y2="1">
+                <stop stop-color="#233448"/><stop offset="1" stop-color="#152131"/>
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke="#294053" aria-hidden="true">
+              <path d="M-240 0H240M0-220V220" stroke-dasharray="3 5"/>
+              <circle r="194" stroke-dasharray="2 5"/>
+              <circle r="181"/>
+              <circle r="118"/>
+              <circle r="100" fill="url(#core)"/>
+              <g id="ticks"></g>
+            </g>
+            <g id="slots"></g>
+            <g id="packets" aria-hidden="true"></g>
+            <g id="headPointer" class="pointer producer"></g>
+            <g id="tailPointer" class="pointer consumer"></g>
+            <g class="hub" text-anchor="middle">
+              <text y="-50" class="dial-label">OCCUPANCY</text>
+              <text y="12"><tspan id="mOcc">0</tspan><tspan class="capacity"> / 16</tspan></text>
+              <path d="M-62 30H62" stroke="#2c4759"/>
+              <g id="pulseFlash">
+                <path d="M-52 46v-2m-8 14h16q-2-2-2-6a6 6 0 0 0-12 0q0 4-2 6ZM-54 61q2 3 4 0" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                <text id="doorbellStatus" x="12" y="59">Armed</text>
+              </g>
+            </g>
+          </svg>
+          <div class="legend">
+            <span>Occupied</span><span>Free</span><span>Tampered</span>
+            <span class="hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 3 6 17 3-7 7-3ZM14 14l6 6"/></svg>Select a slot to inspect</span>
+          </div>
+        </div>
+        <div class="cache">
+          <div class="producer">
+            <div class="address"><span>Producer <b>HEAD <span id="headRaw"></span></b></span><strong id="headValue"></strong></div>
+            <div>Cache line 0 · Offset 64 B</div>
+            <code>alignas(64) · uint32_t</code>
+          </div>
+          <div class="consumer">
+            <div class="address"><span>Consumer <b>TAIL <span id="tailRaw"></span></b></span><strong id="tailValue"></strong></div>
+            <div>Cache line 1 · Offset 128 B</div>
+            <code>consumer_waiting = <span id="waiting"></span></code>
+          </div>
+        </div>
+      </section>
 
-      <div class="metrics-grid">
-        <div class="metric"><span>Occupancy</span><strong id="mOcc" class="mono">0 / 16</strong></div>
-        <div class="metric"><span>Pulses Sent</span><strong id="mSent" class="mono">0</strong></div>
-        <div class="metric"><span>Pulses Coalesced</span><strong id="mCoal" class="mono">0 (0%)</strong></div>
-        <div class="metric"><span>Backpressure Drops</span><strong id="mDrop" class="mono">0</strong></div>
-        <div class="metric"><span>CRC-32C Caught</span><strong id="mCrc" class="mono">0</strong></div>
-        <div class="metric"><span>Seq Gaps Caught</span><strong id="mGap" class="mono">0</strong></div>
-      </div>
+      <section class="panel monitor">
+        <div class="panel-head">
+          <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg>Live telemetry</h2>
+          <span class="live" id="mode">JS twin</span>
+        </div>
+        <div class="scope">
+          <div class="channels">
+            <span>Occupancy <strong id="loadPct"></strong></span>
+            <span title="MsgSendPulse calls saved ÷ (saved + sent)">Coalescing <strong id="savePct"></strong></span>
+            <span>Faults <strong id="faultCount"></strong></span>
+          </div>
+          <canvas id="scope" role="img" aria-label="Ring occupancy and pulse coalescing over the last 64 operations, with markers for drops and detected errors"></canvas>
+        </div>
+        <div class="counters">
+          <div title="Simulated MsgSendPulse calls">Pulses sent<strong id="mSent"></strong></div>
+          <div title="Coalesced pushes that saved a MsgSendPulse call">Calls saved<strong id="mCoal"></strong></div>
+          <div>Full drops<strong id="mDrop"></strong></div>
+          <div>CRC errors<strong id="mCrc"></strong></div>
+          <div>Seq gaps<strong id="mGap"></strong></div>
+        </div>
+      </section>
 
-      <div class="hash-box mono">
-        <div>Producer FNV-1a: <strong id="mProdHash">0x811c9dc5</strong></div>
-        <div>Consumer FNV-1a: <strong id="mConsHash">0x811c9dc5</strong></div>
+      <section class="panel controls">
+        <div class="panel-head">
+          <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>Ring controls</h2>
+          <button type="button" id="btnReset"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Reset ring</button>
+        </div>
+        <div class="commands">
+          <div class="normal">
+            <button id="btnPush1" class="push"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Push +1</button>
+            <button id="btnBurst8" class="push"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg>Burst +8</button>
+            <button id="btnPop1" class="pop"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg>Pop 1</button>
+            <button id="btnDrain" class="pop" aria-label="Drain and arm doorbell" title="Drain the ring and arm the pulse doorbell"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Drain &amp; arm</button>
+          </div>
+          <div class="inject">
+            <button id="btnBackpressure" aria-label="Overflow +20, test backpressure" title="Overflow the ring to test backpressure"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1.5 21h21ZM12 10v4m0 3v.5"/></svg>Overflow +20</button>
+            <button id="btnCorrupt" aria-label="Flip 1 bit, CRC-32C tamper" title="Flip one payload bit in the tail slot, then pop to check CRC-32C"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8Z"/></svg>Flip 1 bit · CRC</button>
+            <button id="btnGap" aria-label="Inject seq gap +3" title="Inject a sequence jump of three"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h6v12H2Zm14 0h6v12h-6zM12 5v2m0 4v2m0 4v2"/></svg>Seq gap +3</button>
+          </div>
+          <div class="review">
+            <button id="btnGolden"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span id="goldenLabel">Replay 64-step golden trace</span></button>
+            <button id="btnLog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#terminal"/></svg>Event trace</button>
+          </div>
+        </div>
+        <div class="feedback"><span aria-hidden="true">›</span><span id="latest" role="status"></span></div>
+      </section>
+    </div>
+
+    <section class="panel evidence">
+      <div class="panel-head">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 4v6q0 6-9 10-9-4-9-10V6Z"/><use href="#check"/></svg>Verified CI benchmarks</h2>
+        <span class="platform">Ubuntu Linux · x86_64</span>
+        <a href="https://github.com/webinstudio-plugins/ringipc-qnx8/actions/runs/49187156545" target="_blank" rel="noopener">Actions run 49187156545<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+      <div class="jobs">
+        <article>
+          <h3>GCC 15 <span>0 heap calls</span></h3>
+          <div id="gcc">Loading GCC results…</div>
+        </article>
+        <article>
+          <h3>Clang 21 <span>ASan / UBSan</span></h3>
+          <div id="asan">Loading Clang results…</div>
+        </article>
+        <article>
+          <h3>Clang 21 <span>TSan</span></h3>
+          <p class="reading"><strong>0</strong> data races</p>
+          <div class="track tsan" aria-hidden="true"><i></i></div>
+          <p>200,000 concurrent frames tested</p>
+          <p>ThreadSanitizer stress test passed</p>
+        </article>
+      </div>
+      <div class="proof">
+        <span id="traceCheck">Checking golden trace…</span>
+        <code id="proofProd"></code><code id="proofCons"></code>
       </div>
     </section>
 
-    <!-- Center: Live 16-Slot Cache-Line Circular Ring SVG -->
-    <section class="panel ring-panel">
+    <section class="panel architecture">
       <div class="panel-head">
-        <h2>16-Slot Lock-Free Shared Memory Ring (<code>ringipc_shm_t</code>)</h2>
-        <span id="ptrReadout" class="mono muted">head=0 (line 0) · tail=0 (line 1)</span>
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></svg>QNX 8.0 capability handshake</h2>
+        <span class="platform">SHM_ANON · Structural walkthrough</span>
       </div>
-      <div class="ring-stage">
-        <svg id="ringSvg" viewBox="0 0 380 320" width="380" height="320" aria-label="16-slot lock-free circular ring buffer"></svg>
-        <div class="cache-diagram">
-          <div class="cache-line">
-            <span class="cl-tag cl-prod">CACHE LINE 0 (offset 64B)</span>
-            <strong class="mono">alignas(64) _Atomic uint32_t head</strong>
-            <small>Producer-exclusive write line · ZERO false sharing</small>
-          </div>
-          <div class="cache-line">
-            <span class="cl-tag cl-cons">CACHE LINE 1 (offset 128B)</span>
-            <strong class="mono">alignas(64) _Atomic uint32_t tail + consumer_waiting</strong>
-            <small>Consumer-exclusive write line · Acquire/Release fence</small>
-          </div>
-          <div class="cache-line">
-            <span class="cl-tag cl-shm">QNX 8.0 SHM_ANON HANDSHAKE</span>
-            <strong class="mono">shm_open(SHM_ANON) → shm_create_handle(pid) → devctl()</strong>
-            <small>Zero /dev/shmem global pathname exposure · PID-scoped capability</small>
-          </div>
-        </div>
+      <div class="steps" aria-label="Select a handshake stage">
+        <button aria-pressed="true"><span>01 · Broker</span>shm_open(SHM_ANON)</button>
+        <button aria-pressed="false"><span>02 · Broker</span>shm_create_handle(pid)</button>
+        <button aria-pressed="false"><span>03 · Handoff</span>devctl(DCMD_RINGIPC_ATTACH_HANDLE)</button>
+        <button aria-pressed="false"><span>04 · Client</span>shm_open_handle()</button>
+        <button aria-pressed="false"><span>05 · Client</span>mmap()</button>
+      </div>
+      <div class="explanation">
+        <p id="stepInfo" aria-live="polite">The broker creates anonymous shared memory and sizes it for ringipc_shm_t. No global name appears under /dev/shmem.</p>
+        <button id="btnNext">Next step<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
     </section>
-
-    <!-- Bottom Wide: 3-Job CI Proof & Live Log -->
-    <section class="panel wide-panel">
-      <div class="panel-head">
-        <h2>3-Job CI Verification (GCC Zero-Heap · Clang ASan/UBSan · Clang TSan) &amp; Event Trace</h2>
-        <div class="tabs">
-          <button class="tab active" data-tab="ci" type="button">Verified CI Benchmarks</button>
-          <button class="tab" data-tab="qnx" type="button">QNX 8.0 Capability Architecture</button>
-          <button class="tab" data-tab="log" type="button">Ring Event Trace</button>
-        </div>
-      </div>
-
-      <div id="tab-ci" class="tab-body active">
-        <div class="ci-grid">
-          <div class="ci-card"><span>GCC 15 Push+Pop Roundtrip</span><strong id="ciLat" class="mono">Loading CI…</strong><small>100,000 samples · 0 heap calls</small></div>
-          <div class="ci-card"><span>1,000,000-Frame 2-Thread SPSC</span><strong id="ciThru" class="mono">Loading CI…</strong><small>Real pthread producer/consumer</small></div>
-          <div class="ci-card"><span>Edge Pulse Coalescing</span><strong id="ciPulse" class="mono">Loading CI…</strong><small>Kernel MsgSendPulse calls saved</small></div>
-          <div class="ci-card"><span>Clang ThreadSanitizer + ASan</span><strong id="ciTsan" class="mono">0 Data Races · 0 UB/Leaks</strong><small>200,000 concurrent MT frames</small></div>
-        </div>
-        <p class="honest">
+    <p class="honest">
           <strong>Verification Scope:</strong> Lock-free C11 atomics, zero-heap linker trap (<code>-Wl,--wrap=malloc</code>), Clang ASan/UBSan, Clang ThreadSanitizer, 1M-frame <code>pthread</code> throughput benchmarks, and 64/64 C11 ↔ JS parity run on Ubuntu Linux CI runners. QNX 8.0 <code>shm_create_handle</code> resource manager, <code>secpol</code>, and <code>mkifs</code> buildfile are structurally verified against QNX SDP 8.0 APIs (zero discontinued QNX 7.1 APS) without claiming physical QNX hardware execution.
-        </p>
-      </div>
-
-      <div id="tab-qnx" class="tab-body">
-        <div class="qnx-cols">
-          <div class="qnx-box">
-            <h3>1. Zero-Pathname Capability Shared Memory</h3>
-            <p>Broker creates anonymous memory via <code>shm_open(SHM_ANON, O_RDWR | O_CREAT, 0600)</code>. Clients request access over <code>devctl(/dev/ringipc0, DCMD_RINGIPC_ATTACH_HANDLE)</code>; broker invokes <code>shm_create_handle(fd, ctp-&gt;info.pid, O_RDWR, &amp;handle, 0)</code> granting a single-use, PID-scoped handle.</p>
-          </div>
-          <div class="qnx-box">
-            <h3>2. Edge-Triggered QNX Pulse Coalescing</h3>
-            <p>Traditional <code>MsgSend</code> copies every frame through the kernel. RingIPC writes directly into lock-free shared memory and calls <code>MsgSendPulse()</code> <em>only</em> when the consumer armed <code>consumer_waiting = 1</code> via atomic CAS — eliminating 99%+ of kernel calls under burst load.</p>
-          </div>
-        </div>
-      </div>
-
-      <div id="tab-log" class="tab-body">
-        <div id="logBox" class="log-box mono"></div>
-      </div>
-    </section>
+    </p>
   </main>
 
-  <script type="module" src="app.mjs"></script>
+  <dialog id="inspector" aria-labelledby="slotTitle">
+    <div class="panel-head">
+      <h2 id="slotTitle">Slot memory</h2>
+      <button class="close" aria-label="Close inspector"><svg class="icon" viewBox="0 0 24 24"><use href="#close"/></svg></button>
+    </div>
+    <div class="inspect">
+      <div class="browse"><button id="prevSlot" aria-label="Previous slot"><svg class="icon" viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+        <strong id="slotState"></strong><button id="nextSlot" aria-label="Next slot"><svg class="icon" viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+      </div>
+      <table>
+        <thead><tr><th>Offset</th><th>Field</th><th>Bytes · LE</th></tr></thead>
+        <tbody id="hexRows"></tbody>
+      </table>
+      <h3>Castagnoli CRC-32C <span id="crcState"></span></h3>
+      <div class="hashes"><span>Stored <code id="stored"></code></span><span>Computed <code id="computed"></code></span></div>
+      <p id="slotNote"></p>
+    </div>
+  </dialog>
+  <dialog id="events" aria-labelledby="logTitle">
+    <div class="panel-head"><h2 id="logTitle">Ring event trace</h2><button class="close" aria-label="Close event trace"><svg class="icon" viewBox="0 0 24 24"><use href="#close"/></svg></button></div>
+    <div class="hashes"><span>Producer FNV-1a <code id="mProdHash"></code></span><span>Consumer FNV-1a <code id="mConsHash"></code></span></div>
+    <div id="logBox" tabindex="0"></div>
+  </dialog>
 </body>
 </html>
